@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12141c">
+<title>A puzzle for you</title>
+<style>
+:root{--bg:#12141c;--surface:#f6f0e4;--text:#1d1b18;--muted:#6d665a;--border:#d9cfbb;--accent:#a3231c;--accent-fg:#fff;--gold:#c9a227;--ok:#3f7d4e;--radius:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;justify-content:center;padding:16px 12px 40px}
+main{width:100%;max-width:440px}
+.banner{display:flex;gap:8px;justify-content:center;margin:6px 0 14px;flex-wrap:wrap}
+.banner span{font-family:var(--serif);font-weight:700;letter-spacing:.14em;font-size:18px;color:#5b6074;border-bottom:2px solid #3a3f52;padding:2px 6px;min-width:44px;text-align:center}
+.banner span.on{color:var(--gold);border-color:var(--gold)}
+.card{background:var(--surface);border-radius:var(--radius);padding:20px 18px;border:1px solid var(--border)}
+h1{font-family:var(--serif);font-size:26px;margin:0 0 8px;line-height:1.2}
+h2{font-family:var(--serif);font-size:20px;margin:0 0 6px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+p{line-height:1.5;margin:8px 0}
+.muted{color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:16px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:8px}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+input.txt{font:inherit;font-size:18px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em}
+input.txt.plain{text-transform:none;letter-spacing:0}
+.msg{min-height:22px;font-size:14px;margin-top:8px;color:var(--accent)}
+.msg.ok{color:var(--ok)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.hints{margin-top:16px;border-top:1px dashed var(--border);padding-top:12px}
+.hint{background:#ece3d0;border-radius:10px;padding:9px 12px;font-size:14px;margin:0 0 8px;line-height:1.45}
+.hintbtn{background:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted)}
+.hintbtn.ready{color:var(--accent);border-color:var(--accent);font-weight:600}
+footer{text-align:center;margin-top:14px}
+footer .link{color:#5b6074}
+
+/* puzzle 1 */
+.scene{position:relative;width:100%;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#39405c;touch-action:none;user-select:none;-webkit-user-select:none;margin-top:10px;cursor:crosshair}
+.scene .floor{position:absolute;left:0;right:0;bottom:0;height:34%;background:#5a4636;border-top:5px solid #3f3026}
+.scene .rug{position:absolute;left:30%;bottom:5%;width:46%;height:15%;border-radius:50%;background:#7a3d3a;border:4px dashed #96605c}
+.scene .window{position:absolute;left:56%;top:8%;width:30%;height:26%;background:#1c2340;border:5px solid #c9c0ad}
+.scene .window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#c9c0ad;transform:translateX(-50%)}
+.scene .window:after{content:"";position:absolute;top:50%;left:0;right:0;height:4px;background:#c9c0ad;transform:translateY(-50%)}
+.scene .shelf{position:absolute;left:6%;top:30%;width:34%;height:6px;background:#8a6a4f}
+.scene .table{position:absolute;left:62%;top:58%;width:26%;height:18%;background:#7b5b43;border-top:6px solid #96735a}
+.scene .e{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
+.scene .ltr{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;background:none;border:0;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.scene .ltr i{font-style:normal;display:block}
+.scene .scratch i{font-family:var(--serif);font-size:24px;color:#525a7c;transform:rotate(-12deg);font-weight:700}
+.scene .lens i{width:24px;height:24px;border-radius:50%;border:3px solid #1b1b1b;background:rgba(190,215,235,.35)}
+.scene .bridge{position:absolute;height:3px;background:#1b1b1b;transform:translate(-50%,-50%)}
+.scene .tag i{background:#e9dfc8;color:#7a6a4c;font-family:var(--serif);font-weight:700;font-size:15px;padding:2px 7px 2px 9px;border-radius:2px 8px 8px 2px;transform:rotate(14deg)}
+.scene .ltr.found i{box-shadow:0 0 0 3px var(--gold),0 0 14px 4px var(--gold)}
+.scene .scratch.found i{box-shadow:none;color:var(--gold);text-shadow:0 0 10px var(--gold)}
+.scene .dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(6,7,12,0) 0,rgba(6,7,12,0) 38px,rgba(6,7,12,.99) 78px)}
+.tray{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.tray b{width:42px;height:48px;border:2px dashed var(--border);border-radius:8px;display:grid;place-items:center;font-family:var(--serif);font-size:24px}
+.tray b.f{border:2px solid var(--gold);background:#fff}
+
+/* puzzle 2 */
+.words{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 4px}
+.w{display:flex;gap:3px;align-items:center;font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.04em}
+.w u{text-decoration:none;display:inline-grid;place-items:center;width:24px;height:30px;border-bottom:3px solid var(--text);color:var(--accent)}
+.w.good u{color:var(--ok);border-color:var(--ok)}
+.w.bad u{border-color:var(--accent)}
+.w em{font-style:normal;font-size:14px;margin-left:4px;font-family:var(--font)}
+input.two{flex:0 0 96px;text-align:center;font-size:22px;font-family:var(--serif);font-weight:700}
+
+/* puzzle 3 */
+.riddle{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;background:#fbf7ee}
+.riddle.done{border-color:var(--ok)}
+.riddle .q{font-size:15px;line-height:1.4}
+.riddle input{width:84px;flex:0 0 84px;text-align:center}
+.riddle .big{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--ok)}
+.brace{display:grid;grid-template-columns:repeat(13,1fr);gap:4px 0;margin:16px 0 6px;padding:10px 6px;border:2px solid #b9a987;border-radius:26px;background:#fbf7ee}
+.bead{aspect-ratio:1;border-radius:50%;border:1px solid #9d8f73;background:#e3d6ba;font-size:11px;padding:0;margin:0 1px;color:var(--text);font-weight:600}
+.bead.shown{background:#fff}
+.bead.hot{background:var(--gold);border-color:#8f7212}
+
+/* puzzle 4 */
+.grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,232px);margin:14px auto 6px}
+.grid .r{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{aspect-ratio:1;border:2px solid var(--border);border-radius:6px;display:grid;place-items:center;font-size:26px;font-weight:700;text-transform:uppercase;background:#fff}
+.cell.g{background:#4e8f5f;border-color:#4e8f5f;color:#fff}
+.cell.y{background:#c9a227;border-color:#c9a227;color:#fff}
+.cell.x{background:#7b7669;border-color:#7b7669;color:#fff}
+.kb{margin-top:10px;display:grid;gap:6px}
+.kb div{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1;max-width:38px;height:46px;border:0;border-radius:6px;background:#d8cfbc;font-weight:700;font-size:14px;text-transform:uppercase;padding:0;touch-action:manipulation}
+.kb button.wide{max-width:58px;flex:1.6;font-size:12px}
+.kb button.g{background:#4e8f5f;color:#fff}.kb button.y{background:#c9a227;color:#fff}.kb button.x{background:#7b7669;color:#fff}
+
+/* reveal */
+.reveal{text-align:center}
+.reveal .tour{font-family:var(--serif);font-size:30px;letter-spacing:.1em;font-weight:700;color:var(--accent);margin:4px 0 10px}
+.ticket{display:flex;background:#fff;border:2px solid var(--text);border-radius:12px;margin:12px 0;text-align:left;overflow:hidden}
+.ticket .main{flex:1;padding:12px 14px}
+.ticket .stub{width:86px;border-left:2px dashed var(--text);display:grid;place-items:center;text-align:center;padding:8px;background:#f3e6c4}
+.ticket .a{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.1}
+.ticket .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ticket .d{font-size:14px;margin-top:6px}
+.ticket .n{font-family:var(--serif);font-weight:700;font-size:17px}
+.ticket .s{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.note{font-family:var(--serif);font-style:italic;font-size:17px;margin-top:16px;line-height:1.5}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="banner"></div>
+  <div class="card" id="card"></div>
+  <footer><button class="link" id="restart">Start over</button></footer>
+</main>
+<canvas id="confetti"></canvas>
+<script>
+const CFG={recipient:'Gloria',companion:'Grace',from:'Grace & Jonathan',artist:'Gracie Abrams',tour:'Look At My Life',city:'Toronto',date:'Friday, February 19, 2027'};
+const ANS=['LOOK','AT','MY','LIFE'];
+const WORDS=new Set("abbr abed abet able ably abut acct aced aces ache achy acid acme acne acre acts adds advt adze aeon aery afar agar aged ages agog ague ahem ahoy aide aids ails aims airs airy ajar akin alas albs ales alga alit ally alms aloe also alto alts alum amen amid amir ammo amok amps anal anew ankh anon ante anti ants anus aped apes apex apps apse aqua arch arcs area ares aria arid arks arms army arts arty ashy asks asps assn asst atom atop atty auks aunt aura auto avdp aver avid avow away awed awes awls awol awry axed axes axis axle axon ayes baas babe baby back bade bags bail bait bake bald bale balk ball balm band bane bang bani bank bans barb bard bare barf bark barn bars base bash bask bass bast bate bath bats baud bawl bays bead beak beam bean bear beat beau beck beds beef been beep beer bees beet begs bell belt bend bent berg berm best beta bets bevy bias bibs bide bids bier biff bike bile bilk bill bind bins bird bite bits blab blah blat bldg bled blew blip blob bloc blog blot blow blue blur blvd boar boas boat bobs bode body boga bogs bogy boil bola bold bole boll bolt bomb bond bone bong bony boob book boom boon boor boos boot bops bore born bosh boss both bout bowl bows boys bozo brad brag bran bras brat bray bred brew brig brim brow buck buds buff bugs bulb bulk bull bump bums bung bunk buns bunt buoy burg burn burp burr burs bury bush buss bust busy buts butt buys buzz byes byte cabs cads cage cagy cake calf calk call calm came camp cams cane cans cant cape caps card care carp cars cart case cash cask cast cats cave caws cede cell cent chad chap char chat chef chem chew chic chid chin chip chit chop chow chug chum cite city clad clam clan clap claw clay clef clew clii clip clit clix clod clog clop clot cloy club clue clvi clxi coal coat coax cobs cock coda code cods coed cogs coif coil coin coke cola cold cols colt coma comb come comm cone conj conk cons cont cook cool coon coop coos coot cope cops copy cord core cork corm corn corp cost cosy cote cots coup cove cowl cows cozy crab crag cram crap craw cray crew crib crop crow crud crux cube cubs cuds cued cues cuff cull cult cums cunt cups curb curd cure curl curs curt cusp cuss cute cuts cyst czar dabs dado dads daft dais dale dame damn damp dams dank dare dark darn dart dash data date daub dawn days daze dded dead deaf deal dean dear debs debt deck deed deem deep deer deft defy deli dell demo dens dent deny dept desk dewy dial dice dick died dies diet diff digs dike dill dime dims dine ding dink dins dint dips dire dirk dirt disc dish disk diss diva dive dock docs dodo doer does doff dogs dole doll dolt dome done dons doom door dope dopy dork dorm dory dose dote doth dots dour dove down doze drab drag dram draw dray drew drip drop drub drug drum drys dual dubs duck duct dude duds duel dues duet duff duke dull duly dumb dump dune dung dunk duns duos dupe dusk dust duty dyed dyer dyes dyke each earl earn ears ease east easy eats eave ebbs echo ecru eddy edge edgy edit eels eery eggs egis egos eked ekes elks ells elms else emir emit emos emus ends envy eons epic eras ergo ergs errs espy etch euro even ever eves evil ewer ewes exam excl exec exes exit expo eyed eyes face fact fade fads fags fail fain fair fake fall fame fang fans fare farm fart fast fate fats faun fawn faze fear feat feds feed feel fees feet fell felt fend fens fern fest feta feud fiat fibs fief fife figs file fill film find fine fink fins fire firm firs fish fist fits five fizz flab flag flak flan flap flat flaw flax flay flea fled flee flew flex flip flit floe flog flop flow flub flue flux foal foam fobs foci foes fogs fogy foil fold folk fond font food fool foot fops fora ford fore fork form fort foul four fowl foxy frag frat fray free fret frog from ftps fuck fuel full fume fums fund funk furl furs fury fuse fuss futz fuze fuzz gabs gads gaff gage gags gain gait gala gale gall gals game gamy gang gape gaps garb gash gasp gate gave gawk gays gaze gear geed geek gees geez geld gels gelt gems gene gens gent germ gets gibe gift gigs gild gill gilt gins gird girl girt gist give glad glee glen glib glob glop glow glue glum glut gnat gnaw gnus goad goal goat gobs gods goes gold golf gone gong gonk good goof gook goon goop gore gorp gory gosh gout govt gown grab grad gram gray grep grew grey grid grim grin grip grit grog grok grow grub grue guff gulf gull gulp gums gunk guns guru gush gust guts guys gybe gyms gyps gyro hack haft hags hail hair hake hale half hall halo halt hams hand hang hank hard hare hark harm harp hart hash hasp hate hath hats haul have hawk haws hays haze hazy head heal heap hear heat heck heed heel heft heir held hell helm help hemp hems hens herb herd here hero hers hewn hews hick hide hied hies high hike hill hilt hims hind hing hint hips hire hiss hits hive hoax hobo hobs hock hods hoed hoes hogs hold hole holy home homy hone honk hood hoof hook hoop hoot hope hops horn hose host hour hove howl hows hubs hued hues huff huge hugs hula hulk hull hump hums hung hunk hunt hurl hurt hush husk huts hymn hype hypo iamb ibex ibid ibis iced ices icky icon idea ides idle idly idol idyl iffy ikon ilks ills imam imps inch incs info inks inky inns into ions iota iris irks iron isle isms itch item jabs jack jade jags jail jamb jams jape jars jaws jays jazz jeep jeer jeez jell jerk jest jets jibe jibs jigs jilt jinn jinx jive jobs jock jogs john join joke jolt josh jots jowl joys judo jugs jump junk jury just jute juts kale keel keen keep kegs kelp kens kept keto keys khan kick kids kill kiln kilo kilt kind king kink kiss kite kith kits kiwi knee knew knit knob knot know koan kook labs lace lack lacy lade lads lady lags laid lain lair lake lama lamb lame lamp lams land lane lank laps lard lark lase lash lass last late lath lats laud lava lawn laws lays laze lazy lead leaf leak lean leap leas leek leer lees left legs leis lend lens lent lept less lest lets levy lewd liar lice lick lids lied lief lien lies lieu life lift like lilt lily limb lime limn limo limp limy line link lint lion lips lira lire lisp list lite live load loaf loam loan lobe lobs loci lock loco lode loft loge logo logs loin loll lone long look loom loon loop loot lope lops lord lore lorn lose loss lost loth lots loud lout love lows luau lube luck lugs lull lump lung lure lurk lush lust lute lvii lxii lxiv lxix lxvi lynx lyre mace made mads maid mail maim main make male mall malt mama mane mans many maps mare mark mars mart masc mash mask mass mast mate math mats matt maul maws mayo maze mead meal mean meat meek meet megs meld melt meme memo mend menu meow mere mesa mesh mess meta mete mewl mews mica mice mien miff mike mild mile milf milk mill mils mime mind mine mini mink mint minx mire misc miss mist mite mitt mkay moan moat mobs mock mode mods mold mole moll molt moms monk mono mood moon moor moos moot mope mops more morn moss most mote moth move mown mows much muck muff mugs mule mull mung murk muse mush musk muss must mute mutt myna myth nabs nags nail name nape naps narc nark nary natl nave navy nays near neat neck need neon nerd nest nets news newt next nibs nice nick nigh nine nips nite nits node nods noel noes none nook noon nope norm nose nosh nosy note noun nous nova nubs nude nuke null numb nuns nuts oafs oaks oars oath oats obey obit oboe odds odes odor offs ogle ogre ohms oils oily oink okay okra oleo omen omit once ones only onto onus onyx oops ooze opal open opts opus oral orbs orcs ores orgy ouch ours oust outs oval oven over ovum owed owes owls owns oxen pace pack pact pads page paid pail pain pair pale pall palm pals pane pang pans pant papa paps pare park pars part pass past pate path pats pave pawl pawn paws pays peak peal pear peas peat peck pecs peed peek peel peep peer pees pegs pelt pend pens pent peon peps perk perm pert peso pest pets pews pica pick pied pier pies pigs pike pile pill pimp pine ping pink pins pint pipe pips piss pita pith pits pity pixy plan play plea pled plod plop plot plow ploy plug plum plus pock pods poem poet poke poky pole poll polo pols pomp pond pone pony pooh pool poop poor pope pops pore pork porn port pose posh poss post posy pots pour pout pram pray prep pres prey prig prim prod prof prom pron prop pros prow psst pubs puck puff pugs puke pull pulp puma pump punk puns punt puny pupa pups pure purl purr push puss puts putt pwns pyre quad quay ques quid quip quit quiz race rack racy raft raga rage rags raid rail rain raja rake ramp rams rang rank rant rape raps rapt rare rash rasp rate rats rave rays raze razz read real ream reap rear recd redo reds reed reef reek reel refs rehi rein reis rely rend rent reps resp rest revs rhea ribs rice rich rick ride rids rife riff rift rigs rile rill rime rims rind ring rink riot ripe rips rise risk rite road roam roan roar robe robs rock rode rods roes roil role roll romp rood roof rook room root rope rose rosy rote rots rout rove rows rube rubs ruby rude rued rues ruff rugs ruin rule rump rums rune rung runs runt ruse rush rusk rust ruts sack sacs safe saga sage sago sags said sail sake saki sale salt same sand sane sang sank sans saps sari sash sass sate save sawn saws says scab scad scag scam scan scar scat scow scud scum seal seam sear seas seat secs sect secy seed seek seem seen seep seer sees self sell semi send sent sera sere serf sets sewn sews sexy shad shag shah sham shat shed shes shim shin ship shit shod shoe shoo shop shot show shun shut sick sics side sift sigh sign silk sill silo silt sims sine sing sink sins sips sire sirs site sits situ size skew skid skim skin skip skis skit slab slag slam slap slat slaw slay sled slew slid slim slip slit slob sloe slog slop slot slow slue slug slum slur slut smit smog smug smut snag snap snip snit snob snot snow snub snug soak soap soar sobs sock soda sods sofa soft soil sold sole soli solo sols some song sons soon soot sops sore sort sots soul soup sour sown sows soya spam span spar spas spat spay spec sped spew spin spit spot spry spud spun spur stab stag star stat stay stem step stew stir stop stow stub stud stun stye subj subs such suck suds sued sues suet suit sulk sumo sump sums sung sunk suns sups sure surf swab swag swam swan swap swat sway swig swim swop swum sync tabs tabu tack taco tact tads tags tail take talc tale talk tall tame tamp tams tang tank tans tape taps tare taro tarp tars tart task tats taut taxi tbsp teak teal team tear teas teat tech teed teem teen tees tell temp tend tens tent term tern test text than that thaw thee them then they thin this thou thru thud thug thus tick tics tide tidy tied tier ties tiff tike tile till tilt time tine ting tins tint tiny tipi tips tire tiro tits toad toed toes tofu toga togs toil toke told toll tomb tome toms tone tong tons tony took tool toot tops tore torn tors tort toss tost tote tots tour tout town tows toys tram trap tray tree trek trig trim trio trip trod tron trot troy true tsar ttys tuba tube tubs tuck tuft tugs tuna tune tuns turd turf turn tush tusk tutu twee twig twin twit twos tyke type typo tyro tzar ugly ulna umps undo unit unto upon urea urge uric urns used user uses vain vale vamp vane vans vape vars vary vase vast vats veal veep veer veil vein veld vend vent verb very vest veto vets vial vibe vice vied vies view viii vile vine viol visa vise viva void vole vols volt vote vows wack wade wadi wads waft wage wags waif wail wait wake wale walk wall wand wane wank want ward ware warm warn warp wars wart wary wash wasp watt wave wavy waxy ways weak weal wean wear webs weds weed week weep weer wees weft weir weld well welt wend wens went wept were west wets wham what when whet whew whey whim whip whir whit whiz whoa whom whys wick wide wife wigs wiki wild wile will wilt wily wimp wind wine wing wink wino wins wipe wire wiry wise wish wisp wist with wits wive wkly woes woke woks wolf womb wont wood woof wool woos word wore work worm worn wove wows wrap wren writ wuss xcii xciv xcix xcvi xiii xref xvii xxii xxiv xxix xxvi xxxi xxxv yack yaks yams yank yaps yard yarn yawl yawn yaws yeah year yeas yell yelp yens yeps yest yeti yews yips yock yoga yogi yoke yolk yore your yous yowl yuck yuks yule yups zany zaps zeal zebu zeds zens zero zest zeta zinc zing zips zits zone zoom zoos".split(' '));
+const FILLS=[["ad","af","ag","at","av","id","ip","is","oo","ri","ry"],["at","bo","do","fr","lo","pr","ro","wh","zo"],["ac","ad","ap","at","av","az","eb","im","ip","op","ov"],["ab","ag","ak","an","ap","at","aw","ax","ay","ea","ed","ee","ew","ex","ip","it","oe","og","op","ow","ub","ue","ux"],["at","in","oa","on","ou"],["an","at","op"]];
+const Q=new URLSearchParams(location.search);
+const HINT_AT=(Q.has('fast')?[2,4,6]:[120,240,360]);
+const HINTS=[
+ ["Not every letter looks like a letter. Two of them are pretending to be something you wear on your face.","There are four: one scratched into the wall by the shelf, two are the lenses of the glasses on the table, and one is on the gift tag under the tree."],
+ ["Start with FL_ _. It only has a handful of options. Test each one against the other words.","The missing pair is a tiny word by itself. You say it out loud in the middle of every email address."],
+ ["Solve both riddles first. Then: the bracelet has exactly 26 beads. What else comes in a set of 26?","Bead 1 is A, bead 2 is B, and so on. Read off the two golden beads in order."],
+ ["Cats supposedly get nine of these.","It starts with L and ends with E."]
+];
+const KEY='look-puzzle-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||Q.has('reset'))S={phase:'intro',step:0,t0:0,hints:0,won:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const card=$('#card');
+let tick=null,keyHandler=null;
+document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
+$('#restart').onclick=()=>{if(confirm('Start over from the beginning?')){S={phase:'intro',step:0,t0:0,hints:0,won:false};save();render()}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function banner(){
+  const n=S.phase==='reveal'?4:S.phase==='guess'?S.step+1:S.phase==='intro'?0:S.step;
+  $('#banner').innerHTML=ANS.map((w,i)=>i<n?`<span class="on">${w}</span>`:`<span>${'·'.repeat(w.length)}</span>`).join('');
+  $('#banner').style.visibility=S.phase==='intro'?'hidden':'visible';
+}
+function render(){
+  clearInterval(tick);keyHandler=null;banner();window.scrollTo(0,0);
+  ({intro,puzzle:()=>[p1,p2,p3,p4][S.step](),guess,reveal})[S.phase]();
+}
+function go(phase,step){S.phase=phase;if(step!==undefined)S.step=step;if(phase==='puzzle'){S.t0=Date.now();S.hints=0}save();render()}
+function solved(){clearInterval(tick);keyHandler=null;setTimeout(()=>go('guess'),900)}
+
+function hintBox(){
+  const el=document.createElement('div');el.className='hints';card.appendChild(el);
+  const draw=()=>{
+    const t=(Date.now()-S.t0)/1000,h=HINTS[S.step];
+    let html=h.slice(0,Math.min(S.hints,2)).map(x=>`<div class="hint">${x}</div>`).join('');
+    if(S.hints<3){
+      const wait=Math.ceil(HINT_AT[S.hints]-t),ready=wait<=0;
+      const label=S.hints<2?`Hint ${S.hints+1}`:'Reveal the answer';
+      const mm=Math.floor(wait/60)+':'+String(wait%60).padStart(2,'0');
+      html+=`<button class="hintbtn ${ready?'ready':''}" ${ready?'':'disabled'}>${ready?(S.hints<2?'Show '+label.toLowerCase():label):label+' unlocks in '+mm}</button>`;
+    }
+    if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;
+      const b=el.querySelector('button');if(b)b.onclick=()=>{S.hints++;save();if(S.hints===3){showAnswer()}else draw()}}
+  };
+  draw();tick=setInterval(draw,1000);
+}
+function showAnswer(){
+  clearInterval(tick);keyHandler=null;
+  card.insertAdjacentHTML('beforeend',`<p class="msg ok pop">The answer was <b>${ANS[S.step]}</b>.</p>`);
+  setTimeout(()=>go('guess'),1600);
+}
+function fail(input,msg,text){input.classList.remove('shake');void input.offsetWidth;input.classList.add('shake');msg.className='msg';msg.textContent=text}
+
+function intro(){
+  card.innerHTML=`<div class="eyebrow">December 25</div><h1>Merry Christmas, ${CFG.recipient}.</h1>
+  <p>Your gift isn't under the tree. It's hidden behind four puzzles.</p>
+  <p>Each puzzle you solve gives you one word. After each word, you get <b>one guess</b> at what your gift is. Guess right and it's yours on the spot. Guess wrong and you move on to the next puzzle.</p>
+  <p class="muted">Stuck? Hints unlock after a couple of minutes on each puzzle.</p>
+  <div class="row"><button class="btn" id="start">Start</button></div>`;
+  $('#start').onclick=()=>go('puzzle',0);
+}
+
+/* ---------- 1: LOOK ---------- */
+function p1(){
+  const items=[['🪴',10,58,44],['📚',15,25,30],['🕰️',31,25,26],['🧸',22,84,34],['🧦',47,91,24],['🎄',40,52,84],['🎁',55,70,30],['🐈',80,88,36],['🖼️',20,12,34],['🕯️',68,54,22],['☕',84,54,22],['👟',10,93,24],['🌙',76,16,22],['🧶',62,93,22],['🎀',33,70,20],['⭐',40,33,20]];
+  card.innerHTML=`<div class="eyebrow">Puzzle 1 of 4</div><h2>Lights out</h2>
+  <p>Someone turned off the lights. Drag your flashlight around the room and tap anything that seems out of place. Four things are.</p>
+  <div class="scene" id="scene">
+    <div class="window"></div><div class="shelf"></div><div class="floor"></div><div class="rug"></div><div class="table"></div>
+    ${items.map(([e,x,y,s])=>`<span class="e" style="left:${x}%;top:${y}%;font-size:${s}px">${e}</span>`).join('')}
+    <span class="bridge" style="left:76%;top:55.5%;width:5%"></span>
+    <button class="ltr scratch" data-l="L" style="left:9%;top:40%"><i>L</i></button>
+    <button class="ltr lens" data-l="O" style="left:72.5%;top:55.5%"><i></i></button>
+    <button class="ltr lens" data-l="O" style="left:79.5%;top:55.5%"><i></i></button>
+    <button class="ltr tag" data-l="K" style="left:47%;top:76%"><i>K</i></button>
+    <div class="dark" id="dark"></div>
+  </div>
+  <div class="tray" id="tray"><b></b><b></b><b></b><b></b></div>
+  <form class="row" id="f"><input class="txt" id="in" maxlength="4" placeholder="Word" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Check</button></form>
+  <div class="msg" id="msg"></div>`;
+  const scene=$('#scene'),dark=$('#dark'),found=[];
+  const move=e=>{const r=scene.getBoundingClientRect();dark.style.setProperty('--x',(e.clientX-r.left)+'px');dark.style.setProperty('--y',(e.clientY-r.top)+'px')};
+  scene.addEventListener('pointerdown',move);scene.addEventListener('pointermove',move);
+  scene.querySelectorAll('.ltr').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('found'))return;b.classList.add('found');found.push(b.dataset.l);
+    const slot=$('#tray').children[found.length-1];slot.textContent=b.dataset.l;slot.className='f pop';
+    if(found.length===4){$('#msg').className='msg ok';$('#msg').textContent='That is all four. What do they spell?';$('#in').focus()}
+  });
+  $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim().toUpperCase();
+    if(v===ANS[0]){$('#msg').className='msg ok';$('#msg').textContent='Yes!';solved()}
+    else fail($('#in'),$('#msg'),found.length<4?`Not it. You have found ${found.length} of 4 so far.`:'Not quite. Try another order.')};
+  hintBox();
+}
+
+/* ---------- 2: AT ---------- */
+function p2(){
+  const pats=['W__ER','__OM','GR__E','FL__','C__CH','__TIC'];
+  card.innerHTML=`<div class="eyebrow">Puzzle 2 of 4</div><h2>Missing pair</h2>
+  <p>The same two letters, in the same order, are missing from every word. Find the one pair that makes all six real words.</p>
+  <div class="words" id="words">${pats.map(p=>`<div class="w">${p.replace('__','<u></u><u></u>').replace(/[A-Z]+/g,m=>`<span>${m}</span>`)}<em></em></div>`).join('')}</div>
+  <form class="row" id="f"><input class="txt two" id="in" maxlength="2" placeholder="_ _" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Check</button></form>
+  <div class="msg" id="msg"></div>`;
+  const ws=[...document.querySelectorAll('.w')],inp=$('#in');
+  inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z]/g,'');inp.value=v;
+    ws.forEach(w=>{w.className='w';w.querySelector('em').textContent='';const u=w.querySelectorAll('u');u[0].textContent=v[0]||'';u[1].textContent=v[1]||''})};
+  $('#f').onsubmit=e=>{e.preventDefault();const v=inp.value;if(v.length<2)return;
+    let n=0;ws.forEach((w,i)=>{const ok=FILLS[i].includes(v.toLowerCase());n+=ok;w.className='w '+(ok?'good':'bad');w.querySelector('em').textContent=ok?'✓':'✗'});
+    if(v===ANS[1]){$('#msg').className='msg ok';$('#msg').textContent='All six. Nice.';solved()}
+    else fail(inp,$('#msg'),n?`That works for ${n} of 6. You need all six.`:'That does not make any of them a word.')};
+  hintBox();
+}
+
+/* ---------- 3: MY ---------- */
+function p3(){
+  const R=[["Taylor Swift's lucky number.",13],["The day in December when you unwrap your presents. Just the number.",25]];
+  card.innerHTML=`<div class="eyebrow">Puzzle 3 of 4</div><h2>Two numbers, one bracelet</h2>
+  <p>Answer both riddles, then work out what the bracelet is telling you.</p>
+  ${R.map((r,i)=>`<div class="riddle" id="r${i}"><div class="q">${i+1}. ${r[0]}</div><form class="row"><input class="txt plain" inputmode="numeric" maxlength="3" placeholder="#"><button class="btn ghost">Check</button></form></div>`).join('')}
+  <div class="brace" id="brace">${Array.from({length:26},(_,i)=>`<button class="bead" data-n="${i+1}" aria-label="bead"></button>`).join('')}</div>
+  <p class="muted">Tap a bead to count it.</p>
+  <form class="row" id="f"><input class="txt two" id="in" maxlength="2" placeholder="_ _" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Check</button></form>
+  <div class="msg" id="msg"></div>`;
+  let done=0;
+  R.forEach((r,i)=>{const box=$('#r'+i),f=box.querySelector('form'),inp=f.querySelector('input');
+    f.onsubmit=e=>{e.preventDefault();
+      if(parseInt(inp.value,10)===r[1]){box.classList.add('done');f.outerHTML=`<div class="big pop">${r[1]}</div>`;
+        const b=document.querySelector(`.bead[data-n="${r[1]}"]`);b.classList.add('hot','pop');
+        if(++done===2){$('#msg').className='msg ok';$('#msg').textContent='Two beads lit up. Now, which two-letter word is this?'}}
+      else{inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake')}}});
+  document.querySelectorAll('.bead').forEach(b=>b.onclick=()=>{b.classList.toggle('shown');b.textContent=b.classList.contains('shown')?b.dataset.n:''});
+  const inp=$('#in');inp.oninput=()=>inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'');
+  $('#f').onsubmit=e=>{e.preventDefault();if(inp.value.length<2)return;
+    if(inp.value===ANS[2]){$('#msg').className='msg ok';$('#msg').textContent='Decoded.';solved()}
+    else fail(inp,$('#msg'),done<2?'Not it. Have you solved both riddles?':'Not it. Think about what the beads stand for.')};
+  hintBox();
+}
+
+/* ---------- 4: LIFE ---------- */
+function p4(){
+  card.innerHTML=`<div class="eyebrow">Puzzle 4 of 4</div><h2>Last word</h2>
+  <p>You know how this one works. Four letters, six tries. Green is the right spot, gold is the wrong spot.</p>
+  <div class="grid" id="grid">${Array(6).fill('<div class="r">'+'<div class="cell"></div>'.repeat(4)+'</div>').join('')}</div>
+  <div class="msg" id="msg" style="text-align:center"></div>
+  <div class="kb" id="kb">${['qwertyuiop','asdfghjkl','+zxcvbnm-'].map(r=>'<div>'+[...r].map(k=>k==='+'?'<button class="wide" data-k="Enter">Enter</button>':k==='-'?'<button class="wide" data-k="Backspace">⌫</button>':`<button data-k="${k}">${k}</button>`).join('')+'</div>').join('')}</div>`;
+  const T=ANS[3].toLowerCase(),rows=[...document.querySelectorAll('#grid .r')],msg=$('#msg');
+  let row=0,cur='',lock=false;
+  const paint=()=>{[...rows[row].children].forEach((c,i)=>c.textContent=cur[i]||'')};
+  const press=k=>{
+    if(lock)return;
+    if(k==='Backspace'){cur=cur.slice(0,-1);paint();msg.textContent='';return}
+    if(k==='Enter'){
+      if(cur.length<4)return;
+      if(!WORDS.has(cur)){fail(rows[row],msg,'Not in the word list.');return}
+      const res=Array(4).fill('x'),left={};
+      for(let i=0;i<4;i++){if(cur[i]===T[i])res[i]='g';else left[T[i]]=(left[T[i]]||0)+1}
+      for(let i=0;i<4;i++){if(res[i]==='x'&&left[cur[i]]>0){res[i]='y';left[cur[i]]--}}
+      [...rows[row].children].forEach((c,i)=>{c.classList.add(res[i]);
+        const kb=document.querySelector(`#kb [data-k="${cur[i]}"]`),rank={x:1,y:2,g:3},old=['g','y','x'].find(z=>kb.classList.contains(z));
+        if(!old||rank[res[i]]>rank[old]){kb.classList.remove('g','y','x');kb.classList.add(res[i])}});
+      if(cur===T){lock=true;msg.className='msg ok';msg.textContent='Got it!';solved();return}
+      row++;cur='';
+      if(row===6){lock=true;msg.className='msg';msg.textContent='Out of tries. Here is a fresh board.';
+        S.t0=Math.min(S.t0,Date.now()-HINT_AT[Math.min(S.hints,2)]*1000);save();setTimeout(()=>{if(S.phase==='puzzle'&&S.step===3)render()},1800)}
+      return}
+    if(/^[a-z]$/.test(k)&&cur.length<4){cur+=k;paint();msg.textContent=''}
+  };
+  $('#kb').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+  keyHandler=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='Enter'||k==='Backspace'||/^[a-z]$/.test(k)){e.preventDefault();press(k)}};
+  hintBox();
+}
+
+/* ---------- guess ---------- */
+function guess(){
+  const n=S.step+1,last=n===4;
+  const wrong=["Nope. Good guess though. One word is not much to go on.","Not it. Two words down, two to go.","Still no. One clue left, and it is a good one.","Not quite... but you have earned it anyway. Read the four words out loud."];
+  card.innerHTML=`<div class="eyebrow">Clue ${n} of 4 unlocked</div><h1 class="pop" style="color:var(--accent);letter-spacing:.1em">${ANS[S.step]}</h1>
+  <p>${n===1?'That is your first word.':'So far: <b>'+ANS.slice(0,n).join(' ')+'</b>'+(last?'.':' ...')}</p>
+  <p>You get one guess${last?', and this is your last':''}. <b>What is your Christmas gift?</b></p>
+  <form class="row" id="f"><input class="txt plain" id="in" placeholder="My gift is..." autocomplete="off" spellcheck="false"><button class="btn">Lock it in</button></form>
+  <div class="row"><button class="link" id="skip">I have no idea yet</button></div>
+  <div class="msg" id="msg"></div>`;
+  const miss=text=>{$('#f').remove();$('#skip').remove();const m=$('#msg');m.className='msg';m.textContent=text;
+    card.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="next">${last?'Show me my gift':'Next puzzle'}</button></div>`);
+    $('#next').onclick=()=>last?go('reveal'):go('puzzle',S.step+1)};
+  $('#f').onsubmit=e=>{e.preventDefault();const raw=$('#in').value.trim();if(!raw)return;
+    const v=raw.toLowerCase().replace(/[^a-z]/g,'');
+    if(/graci|gracey|abrams|lookatmylife/.test(v)){S.won=true;S.cluesUsed=n;go('reveal')}else miss(wrong[S.step])};
+  $('#skip').onclick=()=>miss(last?"That is okay. You have earned it anyway. Read the four words out loud.":"Fair enough. On to the next one.");
+}
+
+/* ---------- reveal ---------- */
+function reveal(){
+  const tk=(name,seat)=>`<div class="ticket pop"><div class="main"><div class="t">The ${CFG.tour} Tour</div><div class="a">${CFG.artist}</div><div class="d">${CFG.city}<br>${CFG.date}</div></div><div class="stub"><div><div class="s">Admit one</div><div class="n">${name}</div><div class="s">${seat}</div></div></div></div>`;
+  card.innerHTML=`<div class="reveal"><div class="eyebrow">${S.won?`You got it in ${S.cluesUsed} clue${S.cluesUsed>1?'s':''}`:'The four words'}</div>
+  <div class="tour">LOOK AT MY LIFE</div>
+  <h1>You are going to see ${CFG.artist}!</h1>
+  <p>Two tickets to The ${CFG.tour} Tour in ${CFG.city}: one for you, and one for ${CFG.companion}.</p>
+  ${tk(CFG.recipient,'Ticket 1 of 2')}${tk(CFG.companion,'Ticket 2 of 2')}
+  <div class="note">Merry Christmas, ${CFG.recipient}.<br>Love, ${CFG.from}</div></div>`;
+  confetti();
+}
+function confetti(){
+  const c=$('#confetti'),x=c.getContext('2d'),d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;x.scale(d,d);
+  const col=['#a3231c','#c9a227','#3f7d4e','#f6f0e4','#6b8fd6'],P=Array.from({length:160},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.5,r:4+Math.random()*5,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[Math.random()*col.length|0]}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});
+    if(t-t0<7000)requestAnimationFrame(f);else x.clearRect(0,0,innerWidth,innerHeight)})(t0);
+}
+render();
+</script>
+</body>
+</html>
